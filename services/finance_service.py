@@ -27,8 +27,7 @@ class FinanceService:
     async def ensure_initialized(self) -> None:
         await self._sheets.connect()
         await self._sheets.ensure_base_sheets()
-        await self.ensure_object_sheets()
-        await self.update_dashboard()
+        LOGGER.info("Finance service initialized")
 
     async def ensure_object_sheets(self) -> None:
         objects = await self.list_objects()
@@ -81,7 +80,7 @@ class FinanceService:
         )
 
         await self._sheets.create_object_sheet(self.object_sheet_title(object_record))
-        await self.update_dashboard()
+        await self._safe_update_dashboard()
 
         LOGGER.info("Object created: %s %s", object_record.object_id, object_record.name)
         return object_record
@@ -101,7 +100,7 @@ class FinanceService:
             user,
         ]
         await self._sheets.append_row(COMPANY_EXPENSES_SHEET, row)
-        await self.update_dashboard()
+        await self._safe_update_dashboard()
 
     async def add_base_sale(
         self,
@@ -124,7 +123,7 @@ class FinanceService:
             user,
         ]
         await self._sheets.append_row(BASE_SALES_SHEET, row)
-        await self.update_dashboard()
+        await self._safe_update_dashboard()
         LOGGER.info("Base sale added: customer=%s amount=%s", customer, amount)
 
     async def add_object_expense(
@@ -248,8 +247,15 @@ class FinanceService:
             user,
         ]
 
+        await self._sheets.create_object_sheet(self.object_sheet_title(object_record))
         await self._sheets.append_row(self.object_sheet_title(object_record), row)
-        await self.update_dashboard()
+        await self._safe_update_dashboard()
+
+    async def _safe_update_dashboard(self) -> None:
+        try:
+            await self.update_dashboard()
+        except Exception:
+            LOGGER.exception("Dashboard update failed")
 
     async def _next_object_id(self) -> str:
         objects = await self.list_objects()
