@@ -15,6 +15,15 @@ async def main() -> None:
 
     proxy_url = config.get("TELEGRAM_PROXY_URL") or None
     session = AiohttpSession(proxy=proxy_url)
+    insecure_ssl = str(config.get("TELEGRAM_INSECURE_SSL", "")).lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+    if proxy_url and insecure_ssl:
+        session._connector_init["ssl"] = False
+
     bot = Bot(token, session=session)
     try:
         me = await bot.get_me()

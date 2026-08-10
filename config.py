@@ -15,6 +15,7 @@ class Settings:
     google_sheet_id: str
     google_service_account_file: str
     telegram_proxy_url: str | None = None
+    telegram_insecure_ssl: bool = False
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -24,6 +25,12 @@ class Settings:
         google_sheet_id = os.getenv("GOOGLE_SHEET_ID", "").strip()
         google_service_account_file = os.getenv("GOOGLE_SERVICE_ACCOUNT_FILE", "").strip()
         telegram_proxy_url = os.getenv("TELEGRAM_PROXY_URL", "").strip() or None
+        telegram_insecure_ssl = os.getenv("TELEGRAM_INSECURE_SSL", "").strip().lower() in {
+            "1",
+            "true",
+            "yes",
+            "on",
+        }
 
         missing = [
             key
@@ -45,4 +52,5 @@ class Settings:
             google_sheet_id=google_sheet_id,
             google_service_account_file=google_service_account_file,
             telegram_proxy_url=telegram_proxy_url,
+            telegram_insecure_ssl=telegram_insecure_ssl,
         )

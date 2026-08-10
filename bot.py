@@ -30,6 +30,9 @@ async def main() -> None:
     session = AiohttpSession(proxy=settings.telegram_proxy_url)
     if settings.telegram_proxy_url:
         LOGGER.info("Telegram proxy is enabled")
+    if settings.telegram_proxy_url and settings.telegram_insecure_ssl:
+        session._connector_init["ssl"] = False
+        LOGGER.warning("Telegram SSL verification is disabled for proxy requests")
 
     bot = Bot(
         token=settings.bot_token,
